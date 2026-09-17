@@ -3,164 +3,681 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#183a5a">
+<meta name="theme-color" content="#173f63">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>SAKR Mobile View</title>
 <style>
-:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#17202a;background:#f4f6f8}
-*{box-sizing:border-box} body{margin:0}.top{background:#183a5a;color:#fff;padding:14px 16px;position:sticky;top:0;z-index:3}
-.brand{display:flex;align-items:center;gap:10px}.brand img{width:42px;height:42px;border-radius:8px;background:white}.brand h1{font-size:20px;margin:0}.muted{opacity:.78;font-size:12px}
-.wrap{max-width:900px;margin:auto;padding:14px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-button,.filebtn{border:0;border-radius:10px;padding:12px 15px;font-size:16px;font-weight:650;cursor:pointer}
-.primary{background:#183a5a;color:white}.secondary{background:#e8edf2;color:#183a5a}
-.filebtn input{display:none}.search{width:100%;padding:15px 16px;border:1px solid #ccd5de;border-radius:12px;font-size:18px;margin-bottom:12px;background:white}
-.status{font-size:13px;color:#52606d;margin:4px 2px 12px}.card{background:white;border:1px solid #e1e6eb;border-radius:12px;padding:13px;margin:9px 0;box-shadow:0 1px 2px rgba(0,0,0,.04)}
-.row{display:flex;justify-content:space-between;gap:12px}.title{font-weight:750;font-size:17px}.type{font-size:12px;color:#61707e}.money{font-weight:750}.balance{color:#9b2c2c}
-.badge{font-size:11px;padding:3px 7px;border-radius:8px;background:#eef2f6}.open{background:#e9f7ef;color:#26734d}.closed{background:#eef2f6;color:#56616d}.cancelled{background:#fdecec;color:#9b2c2c}
-.hidden{display:none}.detail h2{margin:6px 0 14px}.grid{display:grid;grid-template-columns:140px 1fr;gap:8px 10px}.k{color:#667788}.v{font-weight:550;word-break:break-word}
-.section{margin-top:18px;border-top:1px solid #e6ebef;padding-top:12px}.back{margin-bottom:12px}.empty{text-align:center;color:#6c7884;padding:35px 10px}
-@media(max-width:520px){.grid{grid-template-columns:110px 1fr}.row{align-items:flex-start}.title{font-size:16px}}
+:root{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  color:#17212b;background:#f4f6f8;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f8}
+.top{
+  background:#173f63;color:#fff;
+  padding:calc(12px + env(safe-area-inset-top)) 16px 14px;
+  position:sticky;top:0;z-index:5
+}
+.brand{max-width:920px;margin:auto;display:flex;align-items:center;gap:12px}
+.brand img{width:48px;height:48px;border-radius:12px;background:#fff;object-fit:contain}
+.brand h1{margin:0;font-size:21px}
+.brand .sub{margin-top:2px;font-size:12px;opacity:.8}
+.wrap{max-width:920px;margin:auto;padding:14px 14px calc(28px + env(safe-area-inset-bottom))}
+.card{
+  background:#fff;border:1px solid #dfe6ec;border-radius:14px;
+  padding:14px;margin:10px 0;box-shadow:0 1px 2px rgba(0,0,0,.04)
+}
+.statusCard{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.statusTitle{font-weight:750}
+.small{font-size:12px;color:#687786;margin-top:4px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+button,.filebtn{
+  border:0;border-radius:11px;padding:12px 13px;font-size:15px;
+  font-weight:700;cursor:pointer;text-align:center
+}
+.filebtn input{display:none}
+.primary{background:#173f63;color:#fff}
+.secondary{background:#e8edf2;color:#173f63}
+.light{background:#f2f5f7;color:#33495d}
+.danger{background:#faeeee;color:#932f2f}
+.sectionTitle{font-size:18px;font-weight:800;margin:20px 2px 9px}
+.segment{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.segment button.active{background:#173f63;color:#fff}
+.fieldGrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.field label{display:block;font-size:12px;color:#667786;margin:0 0 4px 3px}
+input,select{
+  width:100%;border:1px solid #cbd5de;border-radius:10px;background:#fff;
+  padding:12px;font-size:16px;min-width:0
+}
+.searchBtn{width:100%;margin-top:10px}
+.filters{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.check{
+  display:flex;align-items:center;gap:6px;background:#f3f6f8;border-radius:9px;
+  padding:8px 10px;font-size:13px
+}
+.check input{width:auto}
+.result{
+  background:#fff;border:1px solid #dfe6ec;border-radius:12px;padding:13px;margin:8px 0
+}
+.result:active{transform:scale(.995)}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.title{font-size:16px;font-weight:780}
+.meta{font-size:12px;color:#657582;margin-top:4px}
+.badge{font-size:11px;padding:4px 8px;border-radius:999px;background:#edf1f4;white-space:nowrap}
+.open{background:#e8f7ef;color:#257049}.cancelled{background:#fdeaea;color:#982d2d}.closed{color:#596674}
+.money{font-weight:750}.balance{color:#982d2d}
+.empty{text-align:center;color:#6c7884;padding:30px 12px}
+.hidden{display:none!important}
+.progress{height:9px;background:#e7edf1;border-radius:999px;overflow:hidden;margin-top:10px}
+.bar{height:100%;width:0;background:#173f63}
+.progressText{font-size:12px;color:#687786;margin-top:5px}
+.accountHead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.accountName{font-size:21px;font-weight:800}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.sum{background:#f3f6f8;border-radius:10px;padding:10px}
+.sum .n{font-size:17px;font-weight:800}.sum .l{font-size:11px;color:#687786;margin-top:3px}
+.grid{display:grid;grid-template-columns:135px 1fr;gap:8px 10px}
+.k{color:#687786}.v{font-weight:570;word-break:break-word}
+.back{margin-bottom:10px}
+.quickGrid{display:grid;grid-template-columns:140px 1fr auto;gap:8px}
+@media(max-width:620px){
+  .fieldGrid{grid-template-columns:1fr}
+  .quickGrid{grid-template-columns:1fr}
+  .summary{grid-template-columns:1fr 1fr}
+  .grid{grid-template-columns:110px 1fr}
+}
 </style>
 </head>
 <body>
 <div class="top">
-  <div class="brand"><img src="SAKR_Logo.jpg"><div><h1>SAKR Mobile View</h1><div class="muted">View only • Offline data</div></div></div>
+  <div class="brand">
+    <img src="SAKR_Logo.jpg" alt="SAKR">
+    <div>
+      <h1>SAKR Mobile View</h1>
+      <div class="sub">Client Consultant • View only</div>
+    </div>
+  </div>
 </div>
+
 <div class="wrap">
   <div id="home">
-    <div class="toolbar">
-      <label class="filebtn primary">Update Data<input id="file" type="file" accept=".sakr,.txt,application/octet-stream,text/plain"></label>
-      <button id="clear" class="secondary">Clear Data</button>
+    <div class="card statusCard">
+      <div>
+        <div id="statusTitle" class="statusTitle">No data imported</div>
+        <div id="statusSmall" class="small">Import SAKR_MOBILE_FULL.sakr once.</div>
+      </div>
+      <span class="badge">V3</span>
     </div>
-    <input id="search" class="search" placeholder="Client, holder, policy, plate, chassis, engine" autocomplete="off">
-    <div id="status" class="status">No data imported yet.</div>
-    <div id="results"></div>
+
+    <div class="actions">
+      <label class="filebtn primary">Update Data<input id="dataFile" type="file" accept=".sakr,.txt,text/plain,application/octet-stream"></label>
+      <button id="clearData" class="secondary">Clear Data</button>
+    </div>
+
+    <div id="progressBox" class="hidden">
+      <div class="progress"><div id="progressBar" class="bar"></div></div>
+      <div id="progressText" class="progressText">Importing…</div>
+    </div>
+
+    <div class="sectionTitle">Client Consultant</div>
+    <div class="card">
+      <div class="segment">
+        <button id="modeClient" class="secondary active">Client</button>
+        <button id="modeHolder" class="secondary">Holder</button>
+      </div>
+
+      <div class="fieldGrid">
+        <div class="field">
+          <label>Family Name</label>
+          <input id="family" autocomplete="off">
+        </div>
+        <div class="field">
+          <label>First Name</label>
+          <input id="first" autocomplete="off">
+        </div>
+        <div class="field">
+          <label>Middle Name</label>
+          <input id="middle" autocomplete="off">
+        </div>
+        <div class="field">
+          <label>Nickname</label>
+          <input id="nickname" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="filters">
+        <label class="check"><input id="incOpen" type="checkbox" checked> Open</label>
+        <label class="check"><input id="incClosed" type="checkbox" checked> Closed</label>
+        <label class="check"><input id="incCancelled" type="checkbox" checked> Cancelled</label>
+        <label class="check"><input id="incZero" type="checkbox" checked> Zero Balance</label>
+      </div>
+
+      <button id="consultSearch" class="primary searchBtn">Search Clients</button>
+      <div id="consultResults"></div>
+    </div>
+
+    <div class="sectionTitle">Quick Policy / Vehicle Search</div>
+    <div class="card">
+      <div class="quickGrid">
+        <select id="quickType">
+          <option value="policy">Policy Number</option>
+          <option value="plate">Plate</option>
+          <option value="chassis">Chassis</option>
+          <option value="engine">Engine</option>
+        </select>
+        <input id="quickText" placeholder="Enter value" autocomplete="off">
+        <button id="quickSearch" class="primary">Search</button>
+      </div>
+      <div id="quickResults"></div>
+    </div>
   </div>
-  <div id="detail" class="detail hidden"></div>
+
+  <div id="account" class="hidden"></div>
+  <div id="policyDetail" class="hidden"></div>
 </div>
+
 <script>
-const DB='sakr_mobile_v1', VER=1;
-let policies=[], clients=new Map(), detailsByParent=new Map(), meta=null;
+const DB='sakr_mobile_v3_client_consultant';
+const VER=1;
+let consultMode='client';
+
+function U(v){ return String(v ?? '').trim().toUpperCase(); }
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function money(v){ return Number(v||0).toLocaleString(undefined,{maximumFractionDigits:2}); }
 
 function openDB(){
- return new Promise((res,rej)=>{
-  const r=indexedDB.open(DB,VER);
-  r.onupgradeneeded=()=>{const d=r.result;
-   if(!d.objectStoreNames.contains('clients')) d.createObjectStore('clients',{keyPath:'code'});
-   if(!d.objectStoreNames.contains('policies')) d.createObjectStore('policies',{keyPath:'uid'});
-   if(!d.objectStoreNames.contains('details')) d.createObjectStore('details',{keyPath:'uid'});
-   if(!d.objectStoreNames.contains('meta')) d.createObjectStore('meta',{keyPath:'key'});
-  };
-  r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);
- });
+  return new Promise((resolve,reject)=>{
+    const r=indexedDB.open(DB,VER);
+    r.onupgradeneeded=()=>{
+      const d=r.result;
+      const c=d.createObjectStore('clients',{keyPath:'code'});
+      c.createIndex('family_upper','family_upper',{unique:false});
+      c.createIndex('first_upper','first_upper',{unique:false});
+      c.createIndex('name_upper','name_upper',{unique:false});
+
+      const p=d.createObjectStore('policies',{keyPath:'uid'});
+      p.createIndex('client_code','client_code',{unique:false});
+      p.createIndex('holder_upper','holder_upper',{unique:false});
+      p.createIndex('policy_upper','policy_upper',{unique:false});
+      p.createIndex('plate_upper','plate_upper',{unique:false});
+      p.createIndex('chassis_upper','chassis_upper',{unique:false});
+      p.createIndex('engine_upper','engine_upper',{unique:false});
+
+      d.createObjectStore('details',{keyPath:'uid'});
+      d.createObjectStore('meta',{keyPath:'key'});
+    };
+    r.onsuccess=()=>resolve(r.result);
+    r.onerror=()=>reject(r.error);
+  });
 }
-function req(r){return new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
-async function loadCache(){
- const db=await openDB(), tx=db.transaction(['clients','policies','details','meta'],'readonly');
- const [cl,po,de,me]=await Promise.all([req(tx.objectStore('clients').getAll()),req(tx.objectStore('policies').getAll()),req(tx.objectStore('details').getAll()),req(tx.objectStore('meta').get('current'))]);
- db.close();
- clients=new Map(cl.map(x=>[x.code,x])); policies=po; meta=me?.value||null;
- detailsByParent=new Map(); de.forEach(x=>{if(!detailsByParent.has(x.parent_uid))detailsByParent.set(x.parent_uid,[]);detailsByParent.get(x.parent_uid).push(x)});
- updateStatus(); renderSearch();
+function req(r){ return new Promise((resolve,reject)=>{r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);}); }
+function txDone(tx){ return new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);}); }
+
+function enrichClient(o){
+  const parts=String(o.name||'').trim().split(/\s+/).filter(Boolean);
+  o.first_name=o.first_name || (parts[0]||'');
+  o.family_name=o.family_name || (parts.length>1 ? parts[parts.length-1] : (parts[0]||''));
+  o.middle_name=o.middle_name || (parts.length>2 ? parts.slice(1,-1).join(' ') : '');
+  o.first_upper=U(o.first_name);
+  o.family_upper=U(o.family_name);
+  o.middle_upper=U(o.middle_name);
+  o.nickname_upper=U(o.nickname);
+  o.name_upper=U([o.name,o.nickname].filter(Boolean).join(' '));
+  return o;
 }
-async function importFile(file){
- const status=document.getElementById('status'); status.textContent='Importing data...';
- const text=await file.text(), lines=text.split(/\r?\n/).filter(Boolean);
- let parsed=[], header=null;
- for(const line of lines){
-  let o; try{o=JSON.parse(line)}catch(e){continue}
-  parsed.push(o); if(o.record==='meta'&&!header) header=o;
- }
- const mode=(header?.mode||'full').toLowerCase();
+function enrichPolicy(o){
+  o.policy_upper=U(o.policy_no);
+  o.holder_upper=U(o.holder_name);
+  o.client_name_upper=U(o.client_name);
+  o.plate_upper=U(o.plate);
+  o.chassis_upper=U(o.chassis);
+  o.engine_upper=U(o.engine);
+  return o;
+}
 
- if(mode==='delta' && policies.length===0){
-   throw new Error('This is a Quick Update file. Import SAKR_MOBILE_FULL.sakr once first.');
- }
+async function clearAll(){
+  const db=await openDB();
+  const tx=db.transaction(['clients','policies','details','meta'],'readwrite');
+  ['clients','policies','details','meta'].forEach(s=>tx.objectStore(s).clear());
+  await txDone(tx); db.close();
+}
 
- const db=await openDB(), tx=db.transaction(['clients','policies','details','meta'],'readwrite');
- const cs=tx.objectStore('clients'), ps=tx.objectStore('policies'), ds=tx.objectStore('details'), ms=tx.objectStore('meta');
+async function deleteDetailsFor(parentUid){
+  const db=await openDB();
+  const tx=db.transaction('details','readwrite');
+  const store=tx.objectStore('details');
+  await new Promise((resolve,reject)=>{
+    const r=store.openCursor();
+    r.onsuccess=e=>{
+      const c=e.target.result;
+      if(!c){resolve();return;}
+      if(c.value.parent_uid===parentUid)c.delete();
+      c.continue();
+    };
+    r.onerror=()=>reject(r.error);
+  });
+  await txDone(tx); db.close();
+}
 
- if(mode==='full'){cs.clear();ps.clear();ds.clear();ms.clear()}
+async function applyBatch(batch){
+  const resets=batch.filter(x=>x.record==='detail_reset');
+  for(const r of resets) await deleteDetailsFor(r.parent_uid);
 
- let count=0;
- for(const o of parsed){
-  if(o.record==='meta'){ms.put({key:'current',value:o})}
-  else if(o.record==='client') cs.put(o);
-  else if(o.record==='policy'){ps.put(o);count++}
-  else if(o.record==='delete_policy') ps.delete(o.uid);
-  else if(o.record==='detail_reset'){
-    const all=await req(ds.getAll());
-    all.filter(x=>x.parent_uid===o.parent_uid).forEach(x=>ds.delete(x.uid));
+  const normal=batch.filter(x=>x.record!=='detail_reset');
+  if(!normal.length)return;
+
+  const db=await openDB();
+  const tx=db.transaction(['clients','policies','details','meta'],'readwrite');
+  const cs=tx.objectStore('clients'), ps=tx.objectStore('policies'), ds=tx.objectStore('details'), ms=tx.objectStore('meta');
+
+  for(const o of normal){
+    if(o.record==='meta') ms.put({key:'current',value:o});
+    else if(o.record==='client') cs.put(enrichClient(o));
+    else if(o.record==='policy') ps.put(enrichPolicy(o));
+    else if(o.record==='detail') ds.put(o);
+    else if(o.record==='delete_policy') ps.delete(o.uid);
   }
-  else if(o.record==='detail') ds.put(o);
- }
- await new Promise((res,rej)=>{tx.oncomplete=res;tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error)});
- db.close(); await loadCache();
- status.textContent=mode==='delta'
-   ? `Quick update: ${header?.exported||''} • ${count} changed policies`
-   : `Full data: ${header?.exported||''} • ${count} policies`;
+  await txDone(tx); db.close();
 }
-function updateStatus(){
- const s=document.getElementById('status');
- if(!policies.length){s.textContent='No data imported yet.';return}
- s.textContent=`Data: ${meta?.exported||'Imported'} • ${policies.length} policies • ${clients.size} clients`;
+
+function setProgress(show,pct,text){
+  document.getElementById('progressBox').classList.toggle('hidden',!show);
+  document.getElementById('progressBar').style.width=(pct||0)+'%';
+  document.getElementById('progressText').textContent=text||'Importing…';
 }
-function money(v){return Number(v||0).toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:2})}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function badge(status){const c=status==='OPEN'?'open':status==='CANCELLED'?'cancelled':'closed';return `<span class="badge ${c}">${esc(status)}</span>`}
-function renderSearch(){
- const q=document.getElementById('search').value.trim().toUpperCase(), box=document.getElementById('results');
- if(!policies.length){box.innerHTML='<div class="empty">Use <b>Update Data</b> to import the latest SAKR data file.</div>';return}
- let arr=policies;
- if(q) arr=policies.filter(p=>(p.search||'').includes(q));
- arr=arr.slice(0,100);
- if(!arr.length){box.innerHTML='<div class="empty">No results.</div>';return}
- box.innerHTML=arr.map(p=>`<div class="card" data-id="${esc(p.uid)}">
-  <div class="row"><div><div class="title">${esc(p.holder_name||p.client_name||p.policy_no)}</div><div class="type">${esc(p.type)} • ${esc(p.policy_no)}</div></div>${badge(p.status)}</div>
-  <div class="row" style="margin-top:8px"><div>${esc(p.company_name||'')}</div><div class="money balance">Balance ${money(p.balance)}</div></div>
-  <div class="type" style="margin-top:5px">${esc(p.effective_date||'')} → ${esc(p.end_date||'')}${p.plate?` • Plate ${esc(p.plate)}`:''}</div>
- </div>`).join('');
- box.querySelectorAll('.card').forEach(el=>el.onclick=()=>showDetail(el.dataset.id));
+
+async function readLinesInChunks(file,onLine,onProgress){
+  const CHUNK=512*1024;
+  const decoder=new TextDecoder('utf-8');
+  let offset=0,carry='';
+  while(offset<file.size){
+    const blob=file.slice(offset,Math.min(file.size,offset+CHUNK));
+    const buf=await blob.arrayBuffer();
+    const text=carry+decoder.decode(buf,{stream:true});
+    const lines=text.split(/\r?\n/);
+    carry=lines.pop()||'';
+    for(const line of lines){
+      if(line.trim())await onLine(line);
+    }
+    offset+=blob.size;
+    onProgress(Math.min(99,Math.round(offset/file.size*100)));
+    await new Promise(r=>setTimeout(r,0));
+  }
+  carry+=decoder.decode();
+  if(carry.trim())await onLine(carry);
 }
-function kv(k,v){if(v===undefined||v===null||String(v).trim()==='')return '';return `<div class="k">${esc(k)}</div><div class="v">${esc(v)}</div>`}
-function showDetail(id){
- const p=policies.find(x=>x.uid===id); if(!p)return;
- const d=document.getElementById('detail'), ex=p.extra||{}, det=detailsByParent.get(id)||[];
- const core=[
-  ['Policy',p.policy_no],['Type',p.type],['Client',p.client_name],['Holder',p.holder_name],['Company',p.company_name],
-  ['Effective Date',p.effective_date],['End Date',p.end_date],['Status',p.status],['Premium',money(p.premium)],
-  ['Paid',money(p.paid)],['Balance',money(p.balance)],['Last Payment',p.last_payment_date]
- ];
- const searchFields=['PLATE_NO','CAR_CHAS','CAR_ENGINE','CAR_TYPE','CAR_MODEL','CAR_USE','COVERAGE','CLASS','SPOUSE','DOB_SP','OCCUP','REMARKS','FACE_VALUE','MOP','CUR','NATION','PASSPORT'];
- let extraHtml=searchFields.map(k=>kv(k.replaceAll('_',' '),ex[k])).join('');
- let family='';
- if(p.table==='MED'){
-   const spouse=ex.SPOUSE?`<div class="card"><b>Spouse:</b> ${esc(ex.SPOUSE)}${ex.DOB_SP?` • ${esc(ex.DOB_SP)}`:''}</div>`:'';
-   family=spouse+det.map(x=>`<div class="card"><b>${esc(x.name||'Member')}</b>${x.dob?` • ${esc(x.dob)}`:''}</div>`).join('');
- }
- d.innerHTML=`<button class="secondary back" id="back">← Back</button><h2>${esc(p.holder_name||p.client_name||p.policy_no)}</h2>
- <div class="grid">${core.map(x=>kv(x[0],x[1])).join('')}</div>
- ${extraHtml?`<div class="section"><h3>Details</h3><div class="grid">${extraHtml}</div></div>`:''}
- ${family?`<div class="section"><h3>Medical Family</h3>${family}</div>`:''}`;
- document.getElementById('home').classList.add('hidden'); d.classList.remove('hidden');
- document.getElementById('back').onclick=()=>{d.classList.add('hidden');document.getElementById('home').classList.remove('hidden')};
- window.scrollTo(0,0);
+
+async function getCounts(){
+  const db=await openDB();
+  const tx=db.transaction(['clients','policies'],'readonly');
+  const clients=await req(tx.objectStore('clients').count());
+  const policies=await req(tx.objectStore('policies').count());
+  db.close();
+  return {clients,policies};
 }
-document.getElementById('search').addEventListener('input',renderSearch);
-document.getElementById('file').addEventListener('change',async e=>{
- const f=e.target.files[0]; if(!f)return;
- try{await importFile(f)}catch(err){alert('Import failed: '+err.message)}
- e.target.value='';
-});
-document.getElementById('clear').onclick=async()=>{
- if(!confirm('Remove the mobile copy of SAKR data from this phone?'))return;
- const db=await openDB(),tx=db.transaction(['clients','policies','details','meta'],'readwrite');
- ['clients','policies','details','meta'].forEach(s=>tx.objectStore(s).clear());
- await new Promise((res,rej)=>{tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});db.close();await loadCache();
+async function getMeta(){
+  const db=await openDB();
+  const tx=db.transaction('meta','readonly');
+  const r=await req(tx.objectStore('meta').get('current'));
+  db.close();
+  return r ? r.value : null;
+}
+async function refreshStatus(){
+  const c=await getCounts(), m=await getMeta();
+  if(!c.policies){
+    document.getElementById('statusTitle').textContent='No data imported';
+    document.getElementById('statusSmall').textContent='Import SAKR_MOBILE_FULL.sakr once.';
+  }else{
+    document.getElementById('statusTitle').textContent=`${c.clients.toLocaleString()} clients • ${c.policies.toLocaleString()} policies`;
+    document.getElementById('statusSmall').textContent=`Data updated: ${m?.exported||'local copy'}`;
+  }
+}
+
+async function importData(file){
+  setProgress(true,1,'Checking file…');
+
+  const head=await file.slice(0,64*1024).text();
+  let header=null;
+  for(const line of head.split(/\r?\n/)){
+    try{
+      const o=JSON.parse(line);
+      if(o.record==='meta'){header=o;break;}
+    }catch(e){}
+  }
+  const mode=String(header?.mode||'full').toLowerCase();
+  const counts=await getCounts();
+  if(mode==='delta' && !counts.policies)throw new Error('Import the FULL data file first.');
+
+  if(mode==='full')await clearAll();
+
+  let batch=[];
+  await readLinesInChunks(file,async line=>{
+    let o; try{o=JSON.parse(line);}catch(e){return;}
+    batch.push(o);
+    if(batch.length>=250){
+      const b=batch; batch=[];
+      await applyBatch(b);
+    }
+  },pct=>setProgress(true,pct,`Importing… ${pct}%`));
+
+  if(batch.length)await applyBatch(batch);
+  setProgress(true,100,'Finished');
+  await refreshStatus();
+  setTimeout(()=>setProgress(false,0,''),700);
+}
+
+function statusAllowed(p){
+  if(p.status==='OPEN' && !document.getElementById('incOpen').checked)return false;
+  if(p.status==='CLOSED' && !document.getElementById('incClosed').checked)return false;
+  if(p.status==='CANCELLED' && !document.getElementById('incCancelled').checked)return false;
+  if(Number(p.balance||0)===0 && !document.getElementById('incZero').checked)return false;
+  return true;
+}
+function parseDate(s){
+  const m=String(s||'').match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if(!m)return 0;
+  return new Date(Number(m[3]),Number(m[2])-1,Number(m[1])).getTime();
+}
+function splitName(name){
+  const parts=String(name||'').trim().split(/\s+/).filter(Boolean);
+  return {
+    first:U(parts[0]||''),
+    family:U(parts.length>1?parts[parts.length-1]:(parts[0]||'')),
+    middle:U(parts.length>2?parts.slice(1,-1).join(' '):'')
+  };
+}
+function matchesNameFields(name,nickname){
+  const n=splitName(name);
+  const f=U(document.getElementById('family').value);
+  const fi=U(document.getElementById('first').value);
+  const m=U(document.getElementById('middle').value);
+  const nick=U(document.getElementById('nickname').value);
+  if(f && !n.family.includes(f))return false;
+  if(fi && !n.first.includes(fi))return false;
+  if(m && !n.middle.includes(m))return false;
+  if(nick && !U(nickname).includes(nick))return false;
+  return true;
+}
+function anyNameInput(){
+  return ['family','first','middle','nickname'].some(id=>U(document.getElementById(id).value));
+}
+
+async function scanStore(storeName,predicate,limit){
+  const db=await openDB();
+  const tx=db.transaction(storeName,'readonly');
+  const store=tx.objectStore(storeName);
+  const out=[];
+  await new Promise((resolve,reject)=>{
+    const r=store.openCursor();
+    r.onsuccess=e=>{
+      const c=e.target.result;
+      if(!c || out.length>=limit){resolve();return;}
+      if(predicate(c.value))out.push(c.value);
+      c.continue();
+    };
+    r.onerror=()=>reject(r.error);
+  });
+  db.close();
+  return out;
+}
+
+async function policiesForClient(code){
+  const db=await openDB();
+  const tx=db.transaction('policies','readonly');
+  const idx=tx.objectStore('policies').index('client_code');
+  const out=[];
+  await new Promise((resolve,reject)=>{
+    const r=idx.openCursor(IDBKeyRange.only(code));
+    r.onsuccess=e=>{
+      const c=e.target.result;
+      if(!c){resolve();return;}
+      out.push(c.value); c.continue();
+    };
+    r.onerror=()=>reject(r.error);
+  });
+  db.close();
+  return out;
+}
+async function policiesForHolder(holderUpper){
+  const db=await openDB();
+  const tx=db.transaction('policies','readonly');
+  const idx=tx.objectStore('policies').index('holder_upper');
+  const out=[];
+  await new Promise((resolve,reject)=>{
+    const r=idx.openCursor(IDBKeyRange.only(holderUpper));
+    r.onsuccess=e=>{
+      const c=e.target.result;
+      if(!c){resolve();return;}
+      out.push(c.value); c.continue();
+    };
+    r.onerror=()=>reject(r.error);
+  });
+  db.close();
+  return out;
+}
+
+function renderConsultMatches(items){
+  const box=document.getElementById('consultResults');
+  if(!items.length){box.innerHTML='<div class="empty">No matching clients.</div>';return;}
+  box.innerHTML=items.map((x,i)=>`
+    <div class="result consultantItem" data-i="${i}">
+      <div class="row">
+        <div>
+          <div class="title">${esc(x.name)}</div>
+          <div class="meta">${esc(x.subtitle||'')}</div>
+        </div>
+        <span class="badge">${x.count||''} policies</span>
+      </div>
+    </div>`).join('');
+  box.querySelectorAll('.consultantItem').forEach(el=>{
+    el.onclick=()=>openAccount(items[Number(el.dataset.i)]);
+  });
+}
+
+async function consultantSearch(){
+  const box=document.getElementById('consultResults');
+  if(!anyNameInput()){box.innerHTML='<div class="empty">Enter at least one name field.</div>';return;}
+  box.innerHTML='<div class="empty">Searching…</div>';
+
+  if(consultMode==='client'){
+    const clients=await scanStore('clients',c=>matchesNameFields(c.name,c.nickname),50);
+    const results=[];
+    for(const c of clients){
+      const policies=(await policiesForClient(c.code)).filter(statusAllowed);
+      if(policies.length){
+        results.push({
+          kind:'client', key:c.code, name:c.name||c.code,
+          subtitle:[c.nickname,c.mobile,c.phone].filter(Boolean).join(' • '),
+          count:policies.length, client:c
+        });
+      }
+    }
+    renderConsultMatches(results);
+  }else{
+    const matches=await scanStore('policies',p=>matchesNameFields(p.holder_name,''),250);
+    const map=new Map();
+    for(const p of matches){
+      if(!statusAllowed(p))continue;
+      const key=U(p.holder_name);
+      if(!key)continue;
+      if(!map.has(key))map.set(key,{kind:'holder',key,name:p.holder_name,subtitle:p.client_name||'',count:0});
+      map.get(key).count++;
+    }
+    renderConsultMatches(Array.from(map.values()).slice(0,50));
+  }
+}
+
+function badge(status){
+  const c=status==='OPEN'?'open':status==='CANCELLED'?'cancelled':'closed';
+  return `<span class="badge ${c}">${esc(status||'')}</span>`;
+}
+function policyCard(p){
+  return `<div class="result policyItem" data-id="${esc(p.uid)}">
+    <div class="row">
+      <div>
+        <div class="title">${esc(p.type)} • ${esc(p.policy_no)}</div>
+        <div class="meta">${esc(p.company_name||'')}</div>
+      </div>
+      ${badge(p.status)}
+    </div>
+    <div class="row" style="margin-top:8px">
+      <div class="meta">${esc(p.effective_date||'')} → ${esc(p.end_date||'')}</div>
+      <div class="money balance">Balance ${money(p.balance)}</div>
+    </div>
+    ${p.plate?`<div class="meta" style="margin-top:5px">Plate ${esc(p.plate)}</div>`:''}
+  </div>`;
+}
+
+async function openAccount(item){
+  let policies=item.kind==='client' ? await policiesForClient(item.key) : await policiesForHolder(U(item.key));
+  policies=policies.filter(statusAllowed).sort((a,b)=>parseDate(b.effective_date)-parseDate(a.effective_date));
+
+  const premium=policies.reduce((s,p)=>s+Number(p.premium||0),0);
+  const paid=policies.reduce((s,p)=>s+Number(p.paid||0),0);
+  const balance=policies.reduce((s,p)=>s+Number(p.balance||0),0);
+
+  const a=document.getElementById('account');
+  a.innerHTML=`
+    <button id="accountBack" class="secondary back">← Client Consultant</button>
+    <div class="card">
+      <div class="accountHead">
+        <div>
+          <div class="accountName">${esc(item.name)}</div>
+          <div class="small">${esc(item.subtitle||'')}</div>
+        </div>
+        <span class="badge">${policies.length} policies</span>
+      </div>
+      <div class="summary">
+        <div class="sum"><div class="n">${money(premium)}</div><div class="l">TOTAL PREMIUM</div></div>
+        <div class="sum"><div class="n">${money(paid)}</div><div class="l">PAID</div></div>
+        <div class="sum"><div class="n">${money(balance)}</div><div class="l">BALANCE</div></div>
+      </div>
+    </div>
+    <div class="sectionTitle">Policy History</div>
+    <div id="accountPolicies">${policies.length?policies.map(policyCard).join(''):'<div class="empty">No policies with current filters.</div>'}</div>
+  `;
+  document.getElementById('home').classList.add('hidden');
+  a.classList.remove('hidden');
+  document.getElementById('accountBack').onclick=()=>{a.classList.add('hidden');document.getElementById('home').classList.remove('hidden');window.scrollTo(0,0);};
+  a.querySelectorAll('.policyItem').forEach(el=>el.onclick=()=>openPolicy(el.dataset.id,'account'));
+  window.scrollTo(0,0);
+}
+
+async function getPolicy(uid){
+  const db=await openDB();
+  const tx=db.transaction('policies','readonly');
+  const p=await req(tx.objectStore('policies').get(uid));
+  db.close();
+  return p;
+}
+async function getDetails(parentUid){
+  const db=await openDB();
+  const tx=db.transaction('details','readonly');
+  const out=[];
+  await new Promise((resolve,reject)=>{
+    const r=tx.objectStore('details').openCursor();
+    r.onsuccess=e=>{
+      const c=e.target.result;
+      if(!c){resolve();return;}
+      if(c.value.parent_uid===parentUid)out.push(c.value);
+      c.continue();
+    };
+    r.onerror=()=>reject(r.error);
+  });
+  db.close();
+  return out;
+}
+function kv(k,v){
+  if(v===undefined||v===null||String(v).trim()==='')return '';
+  return `<div class="k">${esc(k)}</div><div class="v">${esc(v)}</div>`;
+}
+async function openPolicy(uid,from){
+  const p=await getPolicy(uid); if(!p)return;
+  const det=await getDetails(uid), ex=p.extra||{};
+  const d=document.getElementById('policyDetail');
+  const core=[
+    ['Policy',p.policy_no],['Type',p.type],['Client',p.client_name],['Holder',p.holder_name],
+    ['Company',p.company_name],['Effective Date',p.effective_date],['End Date',p.end_date],
+    ['Status',p.status],['Premium',money(p.premium)],['Paid',money(p.paid)],['Balance',money(p.balance)],
+    ['Last Payment',p.last_payment_date]
+  ];
+  const extraKeys=['PLATE_NO','CAR_TYPE','CAR_MODEL','CAR_USE','CAR_CHAS','CAR_ENGINE','COVERAGE','CLASS','SPOUSE','DOB_SP','OCCUP','REMARKS'];
+  const family=det.map(x=>`<div class="result"><div class="title">${esc(x.name||'Member')}</div><div class="meta">${esc(x.dob||'')}</div></div>`).join('');
+
+  d.innerHTML=`
+    <button id="policyBack" class="secondary back">← Back</button>
+    <div class="card">
+      <div class="accountName">${esc(p.policy_no)}</div>
+      <div class="small">${esc(p.type)} • ${esc(p.holder_name||p.client_name||'')}</div>
+    </div>
+    <div class="card"><div class="grid">${core.map(x=>kv(x[0],x[1])).join('')}</div></div>
+    <div class="sectionTitle">Details</div>
+    <div class="card"><div class="grid">${extraKeys.map(k=>kv(k.replaceAll('_',' '),ex[k])).join('')}</div></div>
+    ${family?`<div class="sectionTitle">Medical Family</div>${family}`:''}
+  `;
+  document.getElementById('account').classList.add('hidden');
+  document.getElementById('home').classList.add('hidden');
+  d.classList.remove('hidden');
+  document.getElementById('policyBack').onclick=()=>{
+    d.classList.add('hidden');
+    if(from==='account')document.getElementById('account').classList.remove('hidden');
+    else document.getElementById('home').classList.remove('hidden');
+    window.scrollTo(0,0);
+  };
+  window.scrollTo(0,0);
+}
+
+async function quickSearch(){
+  const type=document.getElementById('quickType').value;
+  const q=U(document.getElementById('quickText').value);
+  const box=document.getElementById('quickResults');
+  if(!q){box.innerHTML='<div class="empty">Enter a value.</div>';return;}
+  box.innerHTML='<div class="empty">Searching…</div>';
+
+  const prop=type+'_upper';
+  const results=await scanStore('policies',p=>U(p[prop]).includes(q),60);
+  box.innerHTML=results.length?results.map(policyCard).join(''):'<div class="empty">No results.</div>';
+  box.querySelectorAll('.policyItem').forEach(el=>el.onclick=()=>openPolicy(el.dataset.id,'home'));
+}
+
+document.getElementById('modeClient').onclick=()=>{
+  consultMode='client';
+  document.getElementById('modeClient').classList.add('active');
+  document.getElementById('modeHolder').classList.remove('active');
+  document.getElementById('consultSearch').textContent='Search Clients';
 };
-if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
-loadCache();
+document.getElementById('modeHolder').onclick=()=>{
+  consultMode='holder';
+  document.getElementById('modeHolder').classList.add('active');
+  document.getElementById('modeClient').classList.remove('active');
+  document.getElementById('consultSearch').textContent='Search Holders';
+};
+document.getElementById('consultSearch').onclick=consultantSearch;
+['family','first','middle','nickname'].forEach(id=>{
+  document.getElementById(id).addEventListener('keydown',e=>{if(e.key==='Enter')consultantSearch();});
+});
+document.getElementById('quickSearch').onclick=quickSearch;
+document.getElementById('quickText').addEventListener('keydown',e=>{if(e.key==='Enter')quickSearch();});
+
+document.getElementById('dataFile').addEventListener('change',async e=>{
+  const f=e.target.files[0]; if(!f)return;
+  try{await importData(f);}
+  catch(err){setProgress(false,0,'');alert('Import failed: '+err.message);}
+  e.target.value='';
+});
+document.getElementById('clearData').onclick=async()=>{
+  if(!confirm('Remove the SAKR mobile data stored on this phone?'))return;
+  await clearAll();
+  document.getElementById('consultResults').innerHTML='';
+  document.getElementById('quickResults').innerHTML='';
+  await refreshStatus();
+};
+
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+refreshStatus();
 </script>
 </body>
 </html>
