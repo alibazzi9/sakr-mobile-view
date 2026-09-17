@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#183a5a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>SAKR Mobile View</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#17202a;background:#f4f6f8}
+*{box-sizing:border-box} body{margin:0}.top{background:#183a5a;color:#fff;padding:14px 16px;position:sticky;top:0;z-index:3}
+.brand{display:flex;align-items:center;gap:10px}.brand img{width:42px;height:42px;border-radius:8px;background:white}.brand h1{font-size:20px;margin:0}.muted{opacity:.78;font-size:12px}
+.wrap{max-width:900px;margin:auto;padding:14px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+button,.filebtn{border:0;border-radius:10px;padding:12px 15px;font-size:16px;font-weight:650;cursor:pointer}
+.primary{background:#183a5a;color:white}.secondary{background:#e8edf2;color:#183a5a}
+.filebtn input{display:none}.search{width:100%;padding:15px 16px;border:1px solid #ccd5de;border-radius:12px;font-size:18px;margin-bottom:12px;background:white}
+.status{font-size:13px;color:#52606d;margin:4px 2px 12px}.card{background:white;border:1px solid #e1e6eb;border-radius:12px;padding:13px;margin:9px 0;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.row{display:flex;justify-content:space-between;gap:12px}.title{font-weight:750;font-size:17px}.type{font-size:12px;color:#61707e}.money{font-weight:750}.balance{color:#9b2c2c}
+.badge{font-size:11px;padding:3px 7px;border-radius:8px;background:#eef2f6}.open{background:#e9f7ef;color:#26734d}.closed{background:#eef2f6;color:#56616d}.cancelled{background:#fdecec;color:#9b2c2c}
+.hidden{display:none}.detail h2{margin:6px 0 14px}.grid{display:grid;grid-template-columns:140px 1fr;gap:8px 10px}.k{color:#667788}.v{font-weight:550;word-break:break-word}
+.section{margin-top:18px;border-top:1px solid #e6ebef;padding-top:12px}.back{margin-bottom:12px}.empty{text-align:center;color:#6c7884;padding:35px 10px}
+@media(max-width:520px){.grid{grid-template-columns:110px 1fr}.row{align-items:flex-start}.title{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand"><img src="SAKR_Logo.jpg"><div><h1>SAKR Mobile View</h1><div class="muted">View only • Offline data</div></div></div>
+</div>
+<div class="wrap">
+  <div id="home">
+    <div class="toolbar">
+      <label class="filebtn primary">Update Data<input id="file" type="file" accept=".sakr,.txt,application/octet-stream,text/plain"></label>
+      <button id="clear" class="secondary">Clear Data</button>
+    </div>
+    <input id="search" class="search" placeholder="Client, holder, policy, plate, chassis, engine" autocomplete="off">
+    <div id="status" class="status">No data imported yet.</div>
+    <div id="results"></div>
+  </div>
+  <div id="detail" class="detail hidden"></div>
+</div>
+<script>
+const DB='sakr_mobile_v1', VER=1;
+let policies=[], clients=new Map(), detailsByParent=new Map(), meta=null;
+
+function openDB(){
+ return new Promise((res,rej)=>{
+  const r=indexedDB.open(DB,VER);
+  r.onupgradeneeded=()=>{const d=r.result;
+   if(!d.objectStoreNames.contains('clients')) d.createObjectStore('clients',{keyPath:'code'});
+   if(!d.objectStoreNames.contains('policies')) d.createObjectStore('policies',{keyPath:'uid'});
+   if(!d.objectStoreNames.contains('details')) d.createObjectStore('details',{keyPath:'uid'});
+   if(!d.objectStoreNames.contains('meta')) d.createObjectStore('meta',{keyPath:'key'});
+  };
+  r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);
+ });
+}
+function req(r){return new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function loadCache(){
+ const db=await openDB(), tx=db.transaction(['clients','policies','details','meta'],'readonly');
+ const [cl,po,de,me]=await Promise.all([req(tx.objectStore('clients').getAll()),req(tx.objectStore('policies').getAll()),req(tx.objectStore('details').getAll()),req(tx.objectStore('meta').get('current'))]);
+ db.close();
+ clients=new Map(cl.map(x=>[x.code,x])); policies=po; meta=me?.value||null;
+ detailsByParent=new Map(); de.forEach(x=>{if(!detailsByParent.has(x.parent_uid))detailsByParent.set(x.parent_uid,[]);detailsByParent.get(x.parent_uid).push(x)});
+ updateStatus(); renderSearch();
+}
+async function importFile(file){
+ const status=document.getElementById('status'); status.textContent='Importing data...';
+ const text=await file.text(), lines=text.split(/\r?\n/).filter(Boolean);
+ let parsed=[], header=null;
+ for(const line of lines){
+  let o; try{o=JSON.parse(line)}catch(e){continue}
+  parsed.push(o); if(o.record==='meta'&&!header) header=o;
+ }
+ const mode=(header?.mode||'full').toLowerCase();
+
+ if(mode==='delta' && policies.length===0){
+   throw new Error('This is a Quick Update file. Import SAKR_MOBILE_FULL.sakr once first.');
+ }
+
+ const db=await openDB(), tx=db.transaction(['clients','policies','details','meta'],'readwrite');
+ const cs=tx.objectStore('clients'), ps=tx.objectStore('policies'), ds=tx.objectStore('details'), ms=tx.objectStore('meta');
+
+ if(mode==='full'){cs.clear();ps.clear();ds.clear();ms.clear()}
+
+ let count=0;
+ for(const o of parsed){
+  if(o.record==='meta'){ms.put({key:'current',value:o})}
+  else if(o.record==='client') cs.put(o);
+  else if(o.record==='policy'){ps.put(o);count++}
+  else if(o.record==='delete_policy') ps.delete(o.uid);
+  else if(o.record==='detail_reset'){
+    const all=await req(ds.getAll());
+    all.filter(x=>x.parent_uid===o.parent_uid).forEach(x=>ds.delete(x.uid));
+  }
+  else if(o.record==='detail') ds.put(o);
+ }
+ await new Promise((res,rej)=>{tx.oncomplete=res;tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error)});
+ db.close(); await loadCache();
+ status.textContent=mode==='delta'
+   ? `Quick update: ${header?.exported||''} • ${count} changed policies`
+   : `Full data: ${header?.exported||''} • ${count} policies`;
+}
+function updateStatus(){
+ const s=document.getElementById('status');
+ if(!policies.length){s.textContent='No data imported yet.';return}
+ s.textContent=`Data: ${meta?.exported||'Imported'} • ${policies.length} policies • ${clients.size} clients`;
+}
+function money(v){return Number(v||0).toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:2})}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function badge(status){const c=status==='OPEN'?'open':status==='CANCELLED'?'cancelled':'closed';return `<span class="badge ${c}">${esc(status)}</span>`}
+function renderSearch(){
+ const q=document.getElementById('search').value.trim().toUpperCase(), box=document.getElementById('results');
+ if(!policies.length){box.innerHTML='<div class="empty">Use <b>Update Data</b> to import the latest SAKR data file.</div>';return}
+ let arr=policies;
+ if(q) arr=policies.filter(p=>(p.search||'').includes(q));
+ arr=arr.slice(0,100);
+ if(!arr.length){box.innerHTML='<div class="empty">No results.</div>';return}
+ box.innerHTML=arr.map(p=>`<div class="card" data-id="${esc(p.uid)}">
+  <div class="row"><div><div class="title">${esc(p.holder_name||p.client_name||p.policy_no)}</div><div class="type">${esc(p.type)} • ${esc(p.policy_no)}</div></div>${badge(p.status)}</div>
+  <div class="row" style="margin-top:8px"><div>${esc(p.company_name||'')}</div><div class="money balance">Balance ${money(p.balance)}</div></div>
+  <div class="type" style="margin-top:5px">${esc(p.effective_date||'')} → ${esc(p.end_date||'')}${p.plate?` • Plate ${esc(p.plate)}`:''}</div>
+ </div>`).join('');
+ box.querySelectorAll('.card').forEach(el=>el.onclick=()=>showDetail(el.dataset.id));
+}
+function kv(k,v){if(v===undefined||v===null||String(v).trim()==='')return '';return `<div class="k">${esc(k)}</div><div class="v">${esc(v)}</div>`}
+function showDetail(id){
+ const p=policies.find(x=>x.uid===id); if(!p)return;
+ const d=document.getElementById('detail'), ex=p.extra||{}, det=detailsByParent.get(id)||[];
+ const core=[
+  ['Policy',p.policy_no],['Type',p.type],['Client',p.client_name],['Holder',p.holder_name],['Company',p.company_name],
+  ['Effective Date',p.effective_date],['End Date',p.end_date],['Status',p.status],['Premium',money(p.premium)],
+  ['Paid',money(p.paid)],['Balance',money(p.balance)],['Last Payment',p.last_payment_date]
+ ];
+ const searchFields=['PLATE_NO','CAR_CHAS','CAR_ENGINE','CAR_TYPE','CAR_MODEL','CAR_USE','COVERAGE','CLASS','SPOUSE','DOB_SP','OCCUP','REMARKS','FACE_VALUE','MOP','CUR','NATION','PASSPORT'];
+ let extraHtml=searchFields.map(k=>kv(k.replaceAll('_',' '),ex[k])).join('');
+ let family='';
+ if(p.table==='MED'){
+   const spouse=ex.SPOUSE?`<div class="card"><b>Spouse:</b> ${esc(ex.SPOUSE)}${ex.DOB_SP?` • ${esc(ex.DOB_SP)}`:''}</div>`:'';
+   family=spouse+det.map(x=>`<div class="card"><b>${esc(x.name||'Member')}</b>${x.dob?` • ${esc(x.dob)}`:''}</div>`).join('');
+ }
+ d.innerHTML=`<button class="secondary back" id="back">← Back</button><h2>${esc(p.holder_name||p.client_name||p.policy_no)}</h2>
+ <div class="grid">${core.map(x=>kv(x[0],x[1])).join('')}</div>
+ ${extraHtml?`<div class="section"><h3>Details</h3><div class="grid">${extraHtml}</div></div>`:''}
+ ${family?`<div class="section"><h3>Medical Family</h3>${family}</div>`:''}`;
+ document.getElementById('home').classList.add('hidden'); d.classList.remove('hidden');
+ document.getElementById('back').onclick=()=>{d.classList.add('hidden');document.getElementById('home').classList.remove('hidden')};
+ window.scrollTo(0,0);
+}
+document.getElementById('search').addEventListener('input',renderSearch);
+document.getElementById('file').addEventListener('change',async e=>{
+ const f=e.target.files[0]; if(!f)return;
+ try{await importFile(f)}catch(err){alert('Import failed: '+err.message)}
+ e.target.value='';
+});
+document.getElementById('clear').onclick=async()=>{
+ if(!confirm('Remove the mobile copy of SAKR data from this phone?'))return;
+ const db=await openDB(),tx=db.transaction(['clients','policies','details','meta'],'readwrite');
+ ['clients','policies','details','meta'].forEach(s=>tx.objectStore(s).clear());
+ await new Promise((res,rej)=>{tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});db.close();await loadCache();
+};
+if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+loadCache();
+</script>
+</body>
+</html>
