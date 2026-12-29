@@ -1,4 +1,4 @@
-const CACHE='sakr-mobile-v3-client-consultant-20260917';
+const CACHE='sakr-mobile-v4-newgen-view-20261229';
 const SHELL=['./','./index.html','./manifest.webmanifest','./SAKR_Logo.jpg','./icon-192.png','./icon-512.png'];
 
 self.addEventListener('install', event => {
