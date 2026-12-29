@@ -23,6 +23,9 @@ body{margin:0;background:#f4f6f8}
 .brand img{width:48px;height:48px;border-radius:12px;background:#fff;object-fit:contain}
 .brand h1{margin:0;font-size:21px}
 .brand .sub{margin-top:2px;font-size:12px;opacity:.8}
+.nav{max-width:920px;margin:12px auto 0;display:flex;gap:7px;overflow:auto;padding-bottom:1px}
+.nav button{padding:9px 12px;font-size:13px;background:rgba(255,255,255,.14);color:#fff;white-space:nowrap}
+.nav button.active{background:#fff;color:#173f63}
 .wrap{max-width:920px;margin:auto;padding:14px 14px calc(28px + env(safe-area-inset-bottom))}
 .card{
   background:#fff;border:1px solid #dfe6ec;border-radius:14px;
@@ -81,11 +84,15 @@ input,select{
 .k{color:#687786}.v{font-weight:570;word-break:break-word}
 .back{margin-bottom:10px}
 .quickGrid{display:grid;grid-template-columns:140px 1fr auto;gap:8px}
+.dashGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.dashCard{background:#fff;border:1px solid #dfe6ec;border-radius:14px;padding:13px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.dashCard .n{font-size:22px;font-weight:850;color:#173f63}.dashCard .l{font-size:11px;color:#687786;margin-top:4px}
 @media(max-width:620px){
   .fieldGrid{grid-template-columns:1fr}
   .quickGrid{grid-template-columns:1fr}
   .summary{grid-template-columns:1fr 1fr}
   .grid{grid-template-columns:110px 1fr}
+  .dashGrid{grid-template-columns:1fr 1fr}
 }
 </style>
 </head>
@@ -95,13 +102,28 @@ input,select{
     <img src="SAKR_Logo.jpg" alt="SAKR">
     <div>
       <h1>SAKR Mobile View</h1>
-      <div class="sub">Client Consultant • View only</div>
+      <div class="sub">View only • Updated from New Gen</div>
+    </div>
+  </div>
+  <div class="nav">
+    <button id="navDashboard" class="active">Dashboard</button>
+    <button id="navClients">Clients</button>
+    <button id="navPolicies">Policies</button>
+  </div>
+  <div class="brand" style="display:none"></div>
     </div>
   </div>
 </div>
 
 <div class="wrap">
   <div id="home">
+    <div class="sectionTitle">Dashboard</div>
+    <div class="dashGrid">
+      <div class="dashCard"><div id="dashClients" class="n">0</div><div class="l">CLIENTS</div></div>
+      <div class="dashCard"><div id="dashPolicies" class="n">0</div><div class="l">POLICIES</div></div>
+      <div class="dashCard"><div id="dashOpen" class="n">0</div><div class="l">OPEN POLICIES</div></div>
+      <div class="dashCard"><div id="dashBalance" class="n">0</div><div class="l">OUTSTANDING BALANCE</div></div>
+    </div>
     <div class="card statusCard">
       <div>
         <div id="statusTitle" class="statusTitle">No data imported</div>
@@ -111,7 +133,7 @@ input,select{
     </div>
 
     <div class="actions">
-      <label class="filebtn primary">Update Data<input id="dataFile" type="file" accept=".sakr,.txt,text/plain,application/octet-stream"></label>
+      <label class="filebtn primary">Update from New Gen<input id="dataFile" type="file" accept=".sakr,.txt,text/plain,application/octet-stream"></label>
       <button id="clearData" class="secondary">Clear Data</button>
     </div>
 
@@ -148,9 +170,9 @@ input,select{
 
       <div class="filters">
         <label class="check"><input id="incOpen" type="checkbox" checked> Open</label>
-        <label class="check"><input id="incClosed" type="checkbox" checked> Closed</label>
-        <label class="check"><input id="incCancelled" type="checkbox" checked> Cancelled</label>
-        <label class="check"><input id="incZero" type="checkbox" checked> Zero Balance</label>
+        <label class="check"><input id="incClosed" type="checkbox"> Closed</label>
+        <label class="check"><input id="incCancelled" type="checkbox"> Cancelled</label>
+        <label class="check"><input id="incZero" type="checkbox"> Zero Balance</label>
       </div>
 
       <button id="consultSearch" class="primary searchBtn">Search Clients</button>
@@ -316,6 +338,21 @@ async function getCounts(){
   db.close();
   return {clients,policies};
 }
+async function getDashboard(){
+  const db=await openDB();
+  const tx=db.transaction(['clients','policies'],'readonly');
+  const clients=await req(tx.objectStore('clients').getAll());
+  const policies=await req(tx.objectStore('policies').getAll());
+  db.close();
+  return {clients:clients.length,policies:policies.length,open:policies.filter(p=>p.status==='OPEN').length,balance:policies.reduce((s,p)=>s+Number(p.balance||0),0)};
+}
+async function refreshDashboard(){
+  const x=await getDashboard();
+  document.getElementById('dashClients').textContent=x.clients.toLocaleString();
+  document.getElementById('dashPolicies').textContent=x.policies.toLocaleString();
+  document.getElementById('dashOpen').textContent=x.open.toLocaleString();
+  document.getElementById('dashBalance').textContent=money(x.balance);
+}
 async function getMeta(){
   const db=await openDB();
   const tx=db.transaction('meta','readonly');
@@ -332,6 +369,7 @@ async function refreshStatus(){
     document.getElementById('statusTitle').textContent=`${c.clients.toLocaleString()} clients • ${c.policies.toLocaleString()} policies`;
     document.getElementById('statusSmall').textContent=`Data updated: ${m?.exported||'local copy'}`;
   }
+  await refreshDashboard();
 }
 
 async function importData(file){
@@ -647,6 +685,9 @@ document.getElementById('modeClient').onclick=()=>{
   document.getElementById('modeHolder').classList.remove('active');
   document.getElementById('consultSearch').textContent='Search Clients';
 };
+document.getElementById('navDashboard').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
+document.getElementById('navClients').onclick=()=>document.getElementById('family').scrollIntoView({behavior:'smooth',block:'center'});
+document.getElementById('navPolicies').onclick=()=>document.getElementById('quickText').scrollIntoView({behavior:'smooth',block:'center'});
 document.getElementById('modeHolder').onclick=()=>{
   consultMode='holder';
   document.getElementById('modeHolder').classList.add('active');
